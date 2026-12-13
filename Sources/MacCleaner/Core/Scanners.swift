@@ -14,9 +14,9 @@ struct JunkCategory: Identifiable, Sendable {
     static func all() -> [JunkCategory] {
         let u = Paths.inHome
         return [
-            .init(id: "caches", title: "Bộ nhớ đệm ứng dụng", icon: "internaldrive",
+            .init(id: "caches", title: "Application Caches", icon: "internaldrive",
                   detail: "~/Library/Caches", roots: [u("Library/Caches")], preselect: true),
-            .init(id: "logs", title: "Nhật ký (Logs)", icon: "doc.text",
+            .init(id: "logs", title: "System & App Logs", icon: "doc.text",
                   detail: "~/Library/Logs", roots: [u("Library/Logs")], preselect: true),
             .init(id: "derived", title: "Xcode DerivedData", icon: "hammer",
                   detail: "~/Library/Developer/Xcode/DerivedData",
@@ -28,20 +28,20 @@ struct JunkCategory: Identifiable, Sendable {
                   detail: "~/Library/Developer/Xcode/Archives",
                   roots: [u("Library/Developer/Xcode/Archives")], preselect: false),
             .init(id: "devicesupport", title: "Xcode Device Support", icon: "cable.connector",
-                  detail: "iOS/watchOS/tvOS DeviceSupport",
+                  detail: "iOS/watchOS/tvOS/visionOS DeviceSupport",
                   roots: ["iOS", "watchOS", "tvOS", "visionOS"].map { u("Library/Developer/Xcode/\($0) DeviceSupport") },
                   preselect: false),
-            .init(id: "devtools", title: "Cache công cụ lập trình", icon: "terminal",
+            .init(id: "devtools", title: "Developer Tool Caches", icon: "terminal",
                   detail: "~/.npm, ~/.gradle/caches, ~/.cache, ~/.pub-cache…",
                   roots: [u(".npm"), u(".gradle/caches"), u(".cache"), u(".pub-cache"), u(".cocoapods/repos")],
                   preselect: false),
-            .init(id: "savedstate", title: "Trạng thái ứng dụng đã lưu", icon: "macwindow.on.rectangle",
+            .init(id: "savedstate", title: "Saved Application State", icon: "macwindow.on.rectangle",
                   detail: "~/Library/Saved Application State",
                   roots: [u("Library/Saved Application State")], preselect: false),
-            .init(id: "downloads", title: "Thư mục Tải về", icon: "arrow.down.circle",
+            .init(id: "downloads", title: "Downloads", icon: "arrow.down.circle",
                   detail: "~/Downloads", roots: [u("Downloads")], preselect: false),
-            .init(id: "trash", title: "Thùng rác", icon: "trash",
-                  detail: "~/.Trash (xóa vĩnh viễn)", roots: [Paths.trash], preselect: false),
+            .init(id: "trash", title: "Trash", icon: "trash",
+                  detail: "~/.Trash (permanently deleted)", roots: [Paths.trash], preselect: false),
         ]
     }
 }

@@ -59,10 +59,10 @@ struct RemovalReport: Identifiable {
     var movedToTrash = true
 
     var summary: String {
-        var s = "Đã xóa \(removedCount) mục, giải phóng \(Fmt.size(freed))."
-        if movedToTrash { s += "\nCác mục đã được chuyển vào Thùng rác." }
+        var s = "Removed \(removedCount) item(s), freed \(Fmt.size(freed))."
+        if movedToTrash { s += "\nItems were moved to the Trash." }
         if !failures.isEmpty {
-            s += "\n\nKhông xóa được \(failures.count) mục:"
+            s += "\n\nFailed to remove \(failures.count) item(s):"
             for f in failures.prefix(6) { s += "\n• \(f.path) — \(f.reason)" }
             if failures.count > 6 { s += "\n• …" }
         }
@@ -80,7 +80,7 @@ enum Remover {
 
         for (url, size) in items {
             guard Safety.canDelete(url) else {
-                report.failures.append(.init(path: Fmt.path(url), reason: "Đường dẫn được bảo vệ"))
+                report.failures.append(.init(path: Fmt.path(url), reason: "Protected path"))
                 continue
             }
             guard fm.fileExists(atPath: url.path) || isBrokenSymlink(url) else { continue }
@@ -109,7 +109,7 @@ enum Remover {
                     report.removedCount += 1
                     report.freed += size
                 } else {
-                    report.failures.append(.init(path: Fmt.path(url), reason: "Không có quyền (cần quyền quản trị)"))
+                    report.failures.append(.init(path: Fmt.path(url), reason: "Permission denied (administrator privileges required)"))
                 }
             }
         }

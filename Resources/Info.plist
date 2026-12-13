@@ -4,16 +4,16 @@
 <dict>
     <key>CFBundleName</key><string>Mac Cleaner</string>
     <key>CFBundleDisplayName</key><string>Mac Cleaner</string>
-    <key>CFBundleIdentifier</key><string>local.toantruyen.maccleaner</string>
+    <key>CFBundleIdentifier</key><string>io.github.lo-fin.maccleaner</string>
     <key>CFBundleExecutable</key><string>MacCleaner</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>1.0</string>
     <key>CFBundleVersion</key><string>1</string>
-    <key>CFBundleDevelopmentRegion</key><string>vi</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
     <key>NSPrincipalClass</key><string>NSApplication</string>
     <key>NSHighResolutionCapable</key><true/>
-    <key>NSAppleEventsUsageDescription</key><string>Mac Cleaner dùng Finder để chuyển các mục cần quyền quản trị vào Thùng rác.</string>
+    <key>NSAppleEventsUsageDescription</key><string>Mac Cleaner uses Finder to move items that require administrator privileges to the Trash.</string>
 </dict>
 </plist>

@@ -28,9 +28,9 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .junk: return "Dọn rác hệ thống"
-        case .apps: return "Ứng dụng"
-        case .explorer: return "Phân tích thư mục"
+        case .junk: return "System Junk"
+        case .apps: return "Applications"
+        case .explorer: return "Folder Analyzer"
         }
     }
 
@@ -57,9 +57,9 @@ struct ContentView: View {
             .navigationSplitViewColumnWidth(min: 190, ideal: 210)
             .safeAreaInset(edge: .bottom) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Để quét đầy đủ, hãy cấp quyền Full Disk Access cho app.")
+                    Text("Grant Full Disk Access for complete scanning.")
                         .font(.caption).foregroundStyle(.secondary)
-                    Button("Cấp quyền truy cập…") { FullDiskAccess.openSettings() }
+                    Button("Grant Access…") { FullDiskAccess.openSettings() }
                         .controlSize(.small)
                 }
                 .padding(12)

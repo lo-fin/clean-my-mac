@@ -4,12 +4,12 @@ struct ExplorerView: View {
     @ObservedObject var vm: ExplorerViewModel
 
     private let quickPlaces: [(String, String, URL)] = [
-        ("Thư mục nhà", "house", Paths.home),
-        ("Tải về", "arrow.down.circle", Paths.inHome("Downloads")),
-        ("Tài liệu", "doc", Paths.inHome("Documents")),
+        ("Home", "house", Paths.home),
+        ("Downloads", "arrow.down.circle", Paths.inHome("Downloads")),
+        ("Documents", "doc", Paths.inHome("Documents")),
         ("Desktop", "menubar.dock.rectangle", Paths.inHome("Desktop")),
-        ("Thư viện", "building.columns", Paths.inHome("Library")),
-        ("Ứng dụng", "square.grid.2x2", URL(fileURLWithPath: "/Applications")),
+        ("Library", "building.columns", Paths.inHome("Library")),
+        ("Applications", "square.grid.2x2", URL(fileURLWithPath: "/Applications")),
     ]
 
     var body: some View {
@@ -20,7 +20,7 @@ struct ExplorerView: View {
             }
             Divider()
             if vm.visible.isEmpty && vm.error == nil {
-                EmptyStateView(icon: "folder", title: "Thư mục trống", message: "Không có mục nào trong thư mục này.")
+                EmptyStateView(icon: "folder", title: "Empty Folder", message: "There are no items in this folder.")
             } else {
                 List(vm.visible) { e in
                     EntryRow(entry: e, checked: vm.selection.contains(e.url), enabled: Safety.canDelete(e.url),
@@ -31,13 +31,13 @@ struct ExplorerView: View {
             ActionBar(count: vm.selection.count, size: vm.selectedSize, permanent: $vm.permanent,
                       busy: vm.removing, action: vm.removeSelected)
         }
-        .navigationTitle("Phân tích thư mục")
+        .navigationTitle("Folder Analyzer")
         .toolbar {
             ToolbarItemGroup(placement: .navigation) {
                 Button { vm.back() } label: { Image(systemName: "chevron.left") }
-                    .disabled(!vm.canGoBack).help("Quay lại")
+                    .disabled(!vm.canGoBack).help("Back")
                 Button { vm.up() } label: { Image(systemName: "arrow.up") }
-                    .disabled(!vm.canGoUp).help("Lên thư mục cha")
+                    .disabled(!vm.canGoUp).help("Parent Folder")
             }
             ToolbarItemGroup {
                 Menu {
@@ -45,11 +45,11 @@ struct ExplorerView: View {
                         Button { vm.open(p.2) } label: { Label(p.0, systemImage: p.1) }
                     }
                     Divider()
-                    Button("Chọn thư mục khác…") { vm.chooseFolder() }
+                    Button("Choose Folder…") { vm.chooseFolder() }
                 } label: {
-                    Label("Đi tới", systemImage: "folder")
+                    Label("Go To", systemImage: "folder")
                 }
-                Button { vm.reload() } label: { Label("Làm mới", systemImage: "arrow.clockwise") }
+                Button { vm.reload() } label: { Label("Refresh", systemImage: "arrow.clockwise") }
             }
         }
         .onAppear { vm.startIfNeeded() }
@@ -69,21 +69,21 @@ struct ExplorerView: View {
                 }
             }
             HStack {
-                Text("\(vm.entries.count) mục • \(Fmt.size(vm.totalSize))").foregroundStyle(.secondary).monospacedDigit()
+                Text("\(vm.entries.count) items • \(Fmt.size(vm.totalSize))").foregroundStyle(.secondary).monospacedDigit()
                 if vm.loading {
                     ProgressView().controlSize(.small)
-                    Text("Đang tính dung lượng…").foregroundStyle(.secondary)
+                    Text("Calculating sizes…").foregroundStyle(.secondary)
                 }
                 Spacer()
-                Toggle("Hiện file ẩn", isOn: $vm.showHidden).toggleStyle(.checkbox)
-                Picker("Sắp xếp", selection: $vm.sort) {
+                Toggle("Show Hidden Files", isOn: $vm.showHidden).toggleStyle(.checkbox)
+                Picker("Sort", selection: $vm.sort) {
                     ForEach(EntrySort.allCases) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented).labelsHidden().frame(width: 260)
-                Button("Chọn tất cả") {
+                Button("Select All") {
                     vm.selection = Set(vm.visible.map(\.url).filter(Safety.canDelete))
                 }
-                Button("Bỏ chọn") { vm.selection = [] }
+                Button("Deselect") { vm.selection = [] }
             }
         }
         .padding(12)

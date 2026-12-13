@@ -9,21 +9,21 @@ struct AppsView: View {
             appList.frame(minWidth: 320, idealWidth: 360, maxWidth: 460)
             detail.frame(minWidth: 460)
         }
-        .navigationTitle("Gỡ cài đặt ứng dụng")
+        .navigationTitle("App Uninstaller")
         .toolbar {
             ToolbarItem {
-                Button { vm.load() } label: { Label("Tải lại", systemImage: "arrow.clockwise") }
+                Button { vm.load() } label: { Label("Reload", systemImage: "arrow.clockwise") }
                     .disabled(vm.loading || vm.removing)
             }
         }
         .onAppear { if !vm.loaded { vm.load() } }
         .reportAlert($vm.report)
-        .alert("Gỡ \(vm.checkedApps.count) ứng dụng?", isPresented: $confirmBatch) {
-            Button("Gỡ cài đặt", role: .destructive) { vm.uninstallChecked() }
-            Button("Hủy", role: .cancel) {}
+        .alert("Uninstall \(vm.checkedApps.count) app(s)?", isPresented: $confirmBatch) {
+            Button("Uninstall", role: .destructive) { vm.uninstallChecked() }
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Ứng dụng và các file còn sót (cache, cài đặt, dữ liệu…) sẽ được "
-                 + (vm.permanent ? "XÓA VĨNH VIỄN." : "chuyển vào Thùng rác.")
+            Text("The selected apps and their leftover files (caches, preferences, data…) will be "
+                 + (vm.permanent ? "PERMANENTLY DELETED." : "moved to the Trash.")
                  + "\n\n" + vm.checkedList.map(\.name).joined(separator: ", "))
         }
     }
@@ -31,20 +31,20 @@ struct AppsView: View {
     private var appList: some View {
         VStack(spacing: 0) {
             VStack(spacing: 8) {
-                TextField("Tìm ứng dụng…", text: $vm.search).textFieldStyle(.roundedBorder)
+                TextField("Search apps…", text: $vm.search).textFieldStyle(.roundedBorder)
                 HStack {
-                    Picker("Sắp xếp", selection: $vm.sort) {
+                    Picker("Sort", selection: $vm.sort) {
                         ForEach(AppSort.allCases) { Text($0.rawValue).tag($0) }
                     }
                     .pickerStyle(.segmented).labelsHidden().frame(width: 170)
                     Spacer()
-                    Toggle("App hệ thống", isOn: $vm.showSystem).toggleStyle(.checkbox)
+                    Toggle("System Apps", isOn: $vm.showSystem).toggleStyle(.checkbox)
                 }
             }
             .padding(10)
             Divider()
             if vm.loading {
-                ProgressView("Đang tìm ứng dụng…").frame(maxWidth: .infinity, maxHeight: .infinity)
+                ProgressView("Scanning applications…").frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List(selection: $vm.selectedApp) {
                     ForEach(vm.visibleApps) { app in
@@ -55,7 +55,7 @@ struct AppsView: View {
                             FileIcon(url: app.url, size: 28)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(app.name).lineLimit(1)
-                                Text(app.isSystem ? "Ứng dụng hệ thống" : (app.version.map { "Phiên bản \($0)" } ?? ""))
+                                Text(app.isSystem ? "System App" : (app.version.map { "Version \($0)" } ?? ""))
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
@@ -73,12 +73,12 @@ struct AppsView: View {
             Divider()
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Đã đánh dấu \(vm.checkedApps.count) app").font(.headline)
-                    Text(Fmt.size(vm.checkedSize) + " (chưa gồm file sót)").font(.caption).foregroundStyle(.secondary)
+                    Text("\(vm.checkedApps.count) app(s) checked").font(.headline)
+                    Text(Fmt.size(vm.checkedSize) + " (excluding leftovers)").font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Button(role: .destructive) { confirmBatch = true } label: {
-                    Label("Gỡ đã đánh dấu", systemImage: "trash")
+                    Label("Uninstall Checked", systemImage: "trash")
                 }
                 .buttonStyle(.borderedProminent).tint(.red)
                 .disabled(vm.checkedApps.isEmpty || vm.removing)
@@ -103,20 +103,20 @@ struct AppsView: View {
                 }
                 .padding(16)
                 if app.isSystem {
-                    Label("Đây là ứng dụng hệ thống của macOS, không thể gỡ bỏ.", systemImage: "lock.shield")
+                    Label("This is a protected macOS system app and cannot be uninstalled.", systemImage: "lock.shield")
                         .foregroundStyle(.orange).padding(.bottom, 10)
                 }
                 Divider()
                 HStack {
-                    Text("Thành phần của ứng dụng").font(.headline)
+                    Text("Application Components").font(.headline)
                     Spacer()
-                    Button("Chọn tất cả") { vm.componentSelection = Set(vm.components.map(\.url)) }
-                    Button("Bỏ chọn") { vm.componentSelection = [] }
+                    Button("Select All") { vm.componentSelection = Set(vm.components.map(\.url)) }
+                    Button("Deselect") { vm.componentSelection = [] }
                 }
                 .disabled(!app.canUninstall)
                 .padding(.horizontal, 12).padding(.vertical, 8)
                 if vm.loadingComponents {
-                    ProgressView("Đang tìm file liên quan…").frame(maxWidth: .infinity, maxHeight: .infinity)
+                    ProgressView("Scanning related files…").frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     let maxSize = vm.components.map(\.size).max() ?? 0
                     List(vm.components) { e in
@@ -126,11 +126,11 @@ struct AppsView: View {
                 }
                 ActionBar(count: vm.componentSelection.count, size: vm.componentSelectedSize,
                           permanent: $vm.permanent, busy: vm.removing, busyText: vm.progressText,
-                          buttonTitle: "Gỡ bỏ", action: vm.removeSelectedComponents)
+                          buttonTitle: "Uninstall", action: vm.removeSelectedComponents)
             }
         } else {
-            EmptyStateView(icon: "app.badge.checkmark", title: "Chọn một ứng dụng",
-                           message: "Chọn ứng dụng bên trái để xem app và các file liên quan (cache, cài đặt, dữ liệu, log…). Đánh dấu ô vuông để gỡ nhiều app cùng lúc.")
+            EmptyStateView(icon: "app.badge.checkmark", title: "Select an Application",
+                           message: "Select an app on the left to inspect its bundle and leftover files (caches, preferences, data, logs…). Check multiple apps to batch uninstall.")
         }
     }
 }

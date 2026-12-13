@@ -4,6 +4,7 @@
 [![Platform](https://img.shields.io/badge/macOS-13%2B-blue?style=flat-square)](https://github.com/lo-fin/clean-my-mac)
 [![Arch](https://img.shields.io/badge/arch-Apple%20Silicon%20%26%20Intel-brightgreen?style=flat-square)](https://github.com/lo-fin/clean-my-mac/releases/latest)
 [![Swift](https://img.shields.io/badge/Swift-5.10%20%7C%20SwiftUI-orange?style=flat-square)](https://www.swift.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
 A lightweight, native **SwiftUI** disk cleaner, app uninstaller, and folder space analyzer for **macOS 13 (Ventura) and later**. Zero third-party dependencies, built as a Universal Binary (`arm64` + `x86_64`).
 
@@ -119,3 +120,7 @@ make release-mac        # Build DMG locally & publish/update GitHub Release via 
 ## Contributing
 
 Issues and pull requests are welcome! Feel free to open an issue to report bugs, suggest new cache locations, or propose improvements.
+
+## License
+
+Released under the [MIT License](LICENSE).

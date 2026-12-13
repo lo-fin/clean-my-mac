@@ -76,7 +76,7 @@ final class JunkViewModel: ObservableObject {
 // MARK: - Ứng dụng
 
 enum AppSort: String, CaseIterable, Identifiable {
-    case name = "Tên", size = "Dung lượng"
+    case name = "Name", size = "Size"
     var id: String { rawValue }
 }
 
@@ -185,7 +185,7 @@ final class AppsViewModel: ObservableObject {
         Task {
             var total = RemovalReport(movedToTrash: !perm)
             for app in targets {
-                progressText = "Đang gỡ \(app.name)…"
+                progressText = "Uninstalling \(app.name)…"
                 await quit(app)
                 let rep = await Task.detached { Remover.remove(items(app), permanently: perm) }.value
                 total.removedCount += rep.removedCount
@@ -219,7 +219,7 @@ final class AppsViewModel: ObservableObject {
 // MARK: - Phân tích thư mục
 
 enum EntrySort: String, CaseIterable, Identifiable {
-    case size = "Dung lượng", name = "Tên", date = "Ngày sửa"
+    case size = "Size", name = "Name", date = "Modified"
     var id: String { rawValue }
 }
 
@@ -293,7 +293,7 @@ final class ExplorerViewModel: ObservableObject {
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.directoryURL = current
-        panel.prompt = "Chọn"
+        panel.prompt = "Choose"
         if panel.runModal() == .OK, let u = panel.url { open(u) }
     }
 

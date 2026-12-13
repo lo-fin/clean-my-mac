@@ -52,7 +52,7 @@ struct EntryRow: View {
             if let onOpen, entry.isDirectory {
                 Button(action: onOpen) { Image(systemName: "chevron.right.circle") }
                     .buttonStyle(.borderless)
-                    .help("Mở thư mục")
+                    .help("Open Folder")
             }
             Button {
                 NSWorkspace.shared.activateFileViewerSelecting([entry.url])
@@ -60,13 +60,13 @@ struct EntryRow: View {
                 Image(systemName: "magnifyingglass")
             }
             .buttonStyle(.borderless)
-            .help("Hiện trong Finder")
+            .help("Reveal in Finder")
         }
         .padding(.vertical, 2)
         .contentShape(Rectangle())
         .contextMenu {
-            Button("Hiện trong Finder") { NSWorkspace.shared.activateFileViewerSelecting([entry.url]) }
-            Button("Sao chép đường dẫn") {
+            Button("Reveal in Finder") { NSWorkspace.shared.activateFileViewerSelecting([entry.url]) }
+            Button("Copy Path") {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(entry.url.path, forType: .string)
             }
@@ -96,7 +96,7 @@ struct ActionBar: View {
     @Binding var permanent: Bool
     let busy: Bool
     var busyText: String?
-    var buttonTitle = "Xóa"
+    var buttonTitle = "Delete"
     let action: () -> Void
 
     @State private var confirming = false
@@ -104,7 +104,7 @@ struct ActionBar: View {
     var body: some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Đã chọn \(count) mục").font(.headline)
+                Text("\(count) item(s) selected").font(.headline)
                 Text(Fmt.size(size)).foregroundStyle(.secondary).monospacedDigit()
             }
             Spacer()
@@ -112,7 +112,7 @@ struct ActionBar: View {
                 ProgressView().controlSize(.small)
                 if let busyText { Text(busyText).foregroundStyle(.secondary) }
             }
-            Toggle("Xóa vĩnh viễn (không qua Thùng rác)", isOn: $permanent)
+            Toggle("Delete permanently (bypass Trash)", isOn: $permanent)
                 .toggleStyle(.checkbox)
             Button(role: .destructive) {
                 confirming = true
@@ -127,20 +127,20 @@ struct ActionBar: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(.bar)
-        .alert("\(buttonTitle) \(count) mục (\(Fmt.size(size)))?", isPresented: $confirming) {
+        .alert("\(buttonTitle) \(count) item(s) (\(Fmt.size(size)))?", isPresented: $confirming) {
             Button(buttonTitle, role: .destructive, action: action)
-            Button("Hủy", role: .cancel) {}
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text(permanent
-                 ? "Các mục sẽ bị XÓA VĨNH VIỄN và không thể khôi phục."
-                 : "Các mục sẽ được chuyển vào Thùng rác, bạn có thể khôi phục nếu cần.")
+                 ? "Selected items will be PERMANENTLY DELETED and cannot be recovered."
+                 : "Selected items will be moved to the Trash and can be restored if needed.")
         }
     }
 }
 
 extension View {
     func reportAlert(_ report: Binding<RemovalReport?>) -> some View {
-        alert("Hoàn tất", isPresented: Binding(get: { report.wrappedValue != nil },
+        alert("Done", isPresented: Binding(get: { report.wrappedValue != nil },
                                                set: { if !$0 { report.wrappedValue = nil } })) {
             Button("OK") { report.wrappedValue = nil }
         } message: {

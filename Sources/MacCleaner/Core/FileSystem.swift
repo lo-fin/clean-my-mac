@@ -89,7 +89,7 @@ enum DirectoryLister {
                 return ([], nil)
             }
             if ns.code == NSFileReadNoPermissionError {
-                return ([], "Không có quyền đọc \(Fmt.path(dir)). Hãy cấp quyền Full Disk Access cho app.")
+                return ([], "Permission denied reading \(Fmt.path(dir)). Please grant Full Disk Access.")
             }
             return ([], error.localizedDescription)
         }

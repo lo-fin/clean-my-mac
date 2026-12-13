@@ -8,9 +8,9 @@ struct JunkView: View {
             if !vm.scanned && !vm.scanning {
                 EmptyStateView(
                     icon: "sparkles",
-                    title: "Dọn rác hệ thống",
-                    message: "Quét bộ nhớ đệm, nhật ký, dữ liệu Xcode, thư mục Tải về và Thùng rác. Bạn sẽ xem từng thư mục và tự chọn mục cần xóa.",
-                    buttonTitle: "Bắt đầu quét", action: vm.scan)
+                    title: "System Junk",
+                    message: "Scan caches, logs, Xcode data, Downloads, and Trash. Inspect individual folders and choose what to clean.",
+                    buttonTitle: "Start Scan", action: vm.scan)
             } else {
                 HSplitView {
                     categoryList.frame(minWidth: 280, idealWidth: 320, maxWidth: 400)
@@ -20,10 +20,10 @@ struct JunkView: View {
                           busy: vm.removing, action: vm.removeSelected)
             }
         }
-        .navigationTitle("Dọn rác hệ thống")
+        .navigationTitle("System Junk")
         .toolbar {
             ToolbarItem {
-                Button { vm.scan() } label: { Label("Quét lại", systemImage: "arrow.clockwise") }
+                Button { vm.scan() } label: { Label("Rescan", systemImage: "arrow.clockwise") }
                     .disabled(vm.scanning || vm.removing)
             }
         }
@@ -44,7 +44,7 @@ struct JunkView: View {
                         Image(systemName: cat.icon).frame(width: 20).foregroundStyle(.tint)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(cat.title)
-                            Text(sel > 0 ? "Đã chọn \(sel)/\(items.count)" : "\(items.count) mục")
+                            Text(sel > 0 ? "Selected \(sel)/\(items.count)" : "\(items.count) items")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -60,7 +60,7 @@ struct JunkView: View {
             }
             Divider()
             HStack {
-                Text("Tổng cộng").font(.headline)
+                Text("Total").font(.headline)
                 Spacer()
                 if vm.scanning { ProgressView().controlSize(.small) }
                 Text(Fmt.size(vm.grandTotal)).font(.headline).monospacedDigit()
@@ -80,8 +80,8 @@ struct JunkView: View {
                         Text(cat.detail).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Chọn tất cả") { vm.setCategory(id, selected: true) }.disabled(items.isEmpty)
-                    Button("Bỏ chọn") { vm.setCategory(id, selected: false) }.disabled(items.isEmpty)
+                    Button("Select All") { vm.setCategory(id, selected: true) }.disabled(items.isEmpty)
+                    Button("Deselect") { vm.setCategory(id, selected: false) }.disabled(items.isEmpty)
                 }
                 .padding(12)
                 if let err = vm.errors[id] {
@@ -89,9 +89,9 @@ struct JunkView: View {
                 }
                 Divider()
                 if vm.items[id] == nil {
-                    ProgressView("Đang quét…").frame(maxWidth: .infinity, maxHeight: .infinity)
+                    ProgressView("Scanning…").frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if items.isEmpty {
-                    EmptyStateView(icon: "checkmark.circle", title: "Sạch sẽ", message: "Không có gì để dọn ở đây.")
+                    EmptyStateView(icon: "checkmark.circle", title: "All Clean", message: "Nothing to clean here.")
                 } else {
                     let maxSize = items.map(\.size).max() ?? 0
                     List(items) { e in
@@ -101,7 +101,7 @@ struct JunkView: View {
                 }
             }
         } else {
-            EmptyStateView(icon: "sidebar.left", title: "Chọn một mục", message: "Chọn một nhóm ở bên trái để xem chi tiết.")
+            EmptyStateView(icon: "sidebar.left", title: "Select a Category", message: "Choose a category on the left to inspect its items.")
         }
     }
 }
@@ -113,7 +113,7 @@ struct PermissionBanner: View {
             Image(systemName: "lock.fill").foregroundStyle(.orange)
             Text(message).font(.callout)
             Spacer()
-            Button("Mở cài đặt quyền") { FullDiskAccess.openSettings() }
+            Button("Open Settings") { FullDiskAccess.openSettings() }
         }
         .padding(10)
         .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
