@@ -62,6 +62,7 @@ final class JunkViewModel: ObservableObject {
         removing = true
         Task {
             let rep = await Task.detached { Remover.remove(pairs, permanently: perm) }.value
+            FolderCache.shared.invalidate(removed: pairs.map(\.0), changed: perm ? [] : [Paths.trash])
             let fm = FileManager.default
             for k in items.keys {
                 items[k]?.removeAll { selection.contains($0.url) && !fm.fileExists(atPath: $0.url.path) }
@@ -187,7 +188,11 @@ final class AppsViewModel: ObservableObject {
             for app in targets {
                 progressText = "Uninstalling \(app.name)…"
                 await quit(app)
-                let rep = await Task.detached { Remover.remove(items(app), permanently: perm) }.value
+                let (rep, removed) = await Task.detached {
+                    let list = items(app)
+                    return (Remover.remove(list, permanently: perm), list.map(\.0))
+                }.value
+                FolderCache.shared.invalidate(removed: removed, changed: perm ? [] : [Paths.trash])
                 total.removedCount += rep.removedCount
                 total.freed += rep.freed
                 total.failures += rep.failures
@@ -238,6 +243,7 @@ final class ExplorerViewModel: ObservableObject {
 
     private var backStack: [URL] = []
     private var task: Task<Void, Never>?
+    private var taskGeneration = 0
     private var started = false
 
     var canGoBack: Bool { !backStack.isEmpty }
@@ -268,10 +274,14 @@ final class ExplorerViewModel: ObservableObject {
         return list
     }
 
-    func startIfNeeded() {
-        guard !started else { return }
-        started = true
-        reload()
+    /// Called when the view appears. Shows cached data instantly; only rescans what a clean invalidated.
+    func appeared() {
+        if !started {
+            started = true
+            reload()
+        } else if !loading || taskGeneration != FolderCache.shared.generation {
+            reload()
+        }
     }
 
     func open(_ url: URL, recordHistory: Bool = true) {
@@ -301,22 +311,33 @@ final class ExplorerViewModel: ObservableObject {
         if selection.contains(url) { selection.remove(url) } else { selection.insert(url) }
     }
 
-    func reload() {
+    /// Shows the current folder, using cached listings/sizes where valid.
+    /// `force` discards the cache for this folder and rescans it fully (Refresh button).
+    func reload(force: Bool = false) {
         task?.cancel()
-        selection = []
         let url = current
-        let (list, err) = DirectoryLister.list(url, hideJunkMeta: false)
+        let cache = FolderCache.shared
+        if force { cache.forget(url) }
+        let (list, err) = cache.listing(for: url)
         entries = list
         error = err
-        loading = true
+        let present = Set(list.map(\.url))
+        selection = selection.filter { present.contains($0) }
+
+        let pending = list.filter { $0.size < 0 }
+        loading = !pending.isEmpty
+        guard loading else { task = nil; return }
+        let gen = cache.generation
+        taskGeneration = gen
         task = Task {
             await withTaskGroup(of: (URL, Int64).self) { g in
-                for e in list where e.size < 0 {
+                for e in pending {
                     g.addTask { (e.url, SizeCalculator.size(of: e.url)) }
                 }
                 for await (u, s) in g {
                     if Task.isCancelled { break }
                     if let i = entries.firstIndex(where: { $0.url == u }) { entries[i].size = s }
+                    cache.setSize(s, of: u, in: url, generation: gen)
                 }
             }
             if !Task.isCancelled { loading = false }
@@ -330,11 +351,10 @@ final class ExplorerViewModel: ObservableObject {
         removing = true
         Task {
             let rep = await Task.detached { Remover.remove(pairs, permanently: perm) }.value
-            let fm = FileManager.default
-            entries.removeAll { selection.contains($0.url) && !fm.fileExists(atPath: $0.url.path) }
-            selection = selection.filter { fm.fileExists(atPath: $0.path) }
+            FolderCache.shared.invalidate(removed: pairs.map(\.0), changed: perm ? [] : [Paths.trash])
             removing = false
             report = rep
+            reload()
         }
     }
 }

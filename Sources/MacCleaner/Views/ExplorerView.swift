@@ -49,10 +49,10 @@ struct ExplorerView: View {
                 } label: {
                     Label("Go To", systemImage: "folder")
                 }
-                Button { vm.reload() } label: { Label("Refresh", systemImage: "arrow.clockwise") }
+                Button { vm.reload(force: true) } label: { Label("Refresh", systemImage: "arrow.clockwise") }
             }
         }
-        .onAppear { vm.startIfNeeded() }
+        .onAppear { vm.appeared() }
         .reportAlert($vm.report)
     }
 
