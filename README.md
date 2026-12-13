@@ -15,10 +15,12 @@
 - Luôn có hộp thoại xác nhận. Các thư mục hệ thống/quan trọng bị chặn xóa.
 - Mục cần quyền admin sẽ hỏi mật khẩu.
 
-## Build & chạy
+## Build, chạy & release
 ```bash
-./build-app.sh
-open "build/Mac Cleaner.app"
-# (tuỳ chọn) cp -R "build/Mac Cleaner.app" /Applications/
+make build              # Build universal build/Mac Cleaner.app (arm64 + x86_64)
+make build-dmg          # Đóng gói DMG + SHA256SUMS.txt vào dist/
+make build-macos-local  # Build, cài vào /Applications/Mac Cleaner.app và mở ngay
+make tag-patch          # Tạo tag semver tiếp theo & push để trigger GitHub Release
+make release-mac        # Build DMG tại máy & đăng trực tiếp lên GitHub Releases
 ```
 Để quét đầy đủ (Thùng rác, Containers…): System Settings → Privacy & Security → **Full Disk Access** → thêm Mac Cleaner.
